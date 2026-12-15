@@ -47,6 +47,10 @@ spec:
             httpRoute: {{ $name }}
             namespace: {{ .Release.Namespace }}
       steps:
+        # Without this the canary has 0 pods until the first setWeight: the canary Service keeps
+        # pointing at stable pods (so analysis would test stable) and Rollouts drops the header route.
+        - setCanaryScale:
+            replicas: 1
         - setHeaderRoute:
             name: canary-by-header
             match:
