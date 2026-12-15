@@ -4,7 +4,7 @@ serviceName: storefront
 replicas: 1
 image:
   repository: ghcr.io/aming27/rollouts-pr-previews/orders
-  tag: sha-76c74d863d200225133abb3c810fdb26e2bad959
+  tag: sha-7ed084ad6a05b94f92988df2c9bb5fe239b9fbfd
 gateway:
   hostname: storefront.test.local
 env:

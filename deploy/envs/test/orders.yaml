@@ -1,6 +1,6 @@
 # Stable "orders" in the shared test cluster. CI updates image.tag on every merge to main.
 serviceName: orders
 image:
-  tag: sha-76c74d863d200225133abb3c810fdb26e2bad959
+  tag: sha-7ed084ad6a05b94f92988df2c9bb5fe239b9fbfd
 gateway:
   hostname: orders.test.local
