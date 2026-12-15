@@ -1,0 +1,25 @@
+serviceName: orders
+replicas: 2
+
+image:
+  repository: ghcr.io/aming27/rollouts-pr-previews/orders
+  tag: latest
+
+# Preview mode is set by the ApplicationSet for each pull request.
+preview:
+  enabled: false
+  id: ""                 # e.g. pr-12
+  headerName: x-preview
+
+gateway:
+  name: test-gateway
+  namespace: gateway
+  hostname: orders.test.local
+
+# Extra environment variables (e.g. DOWNSTREAM_URL for storefront).
+env: {}
+
+analysis:
+  interval: 5s
+  count: 6
+  failureLimit: 1

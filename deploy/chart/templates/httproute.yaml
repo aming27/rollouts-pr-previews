@@ -1,0 +1,39 @@
+{{- $name := include "api.name" . }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $name }}
+  labels: {{- include "api.labels" . | nindent 4 }}
+  {{- if .Values.preview.enabled }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  {{- end }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+  hostnames:
+    - {{ .Values.gateway.hostname }}
+  rules:
+    {{- if .Values.preview.enabled }}
+    # Same hostname as the stable route. A header match is more specific, so Gateway API sends only
+    # "x-preview: pr-N" requests here; everything else stays on stable.
+    - matches:
+        - path: { type: PathPrefix, value: / }
+          headers:
+            - name: {{ .Values.preview.headerName }}
+              value: {{ .Values.preview.id }}
+      backendRefs:
+        - name: {{ $name }}-stable
+          port: 80
+    {{- else }}
+    # Argo Rollouts (Gateway API plugin) manages weights and adds the header rule during a canary.
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - name: {{ $name }}-stable
+          port: 80
+        - name: {{ $name }}-canary
+          port: 80
+          weight: 0
+    {{- end }}

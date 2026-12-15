@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: storefront
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/aming27/rollouts-pr-previews.git
+    targetRevision: main
+    path: deploy/chart
+    helm:
+      releaseName: storefront
+      valueFiles: [../envs/test/storefront.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: storefront
+  # Argo Rollouts rewrites the HTTPRoute rules during a canary. Argo CD must not revert that.
+  ignoreDifferences:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      jsonPointers: [/spec/rules]
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, RespectIgnoreDifferences=true]

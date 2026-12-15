@@ -1,0 +1,13 @@
+# "storefront" runs the same image in another namespace and calls orders through the gateway.
+# Failure scenario #1: set PROPAGATE_PREVIEW_HEADER to "false" and the preview header is lost.
+serviceName: storefront
+replicas: 1
+image:
+  repository: ghcr.io/aming27/rollouts-pr-previews/orders
+  tag: latest
+gateway:
+  hostname: storefront.test.local
+env:
+  DOWNSTREAM_URL: http://test-gateway.envoy-gateway-system.svc.cluster.local
+  DOWNSTREAM_HOST: orders.test.local
+  PROPAGATE_PREVIEW_HEADER: "true"

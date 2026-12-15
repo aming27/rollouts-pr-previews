@@ -1,0 +1,6 @@
+# Stable "orders" in the shared test cluster. CI updates image.tag on every merge to main.
+serviceName: orders
+image:
+  tag: latest
+gateway:
+  hostname: orders.test.local

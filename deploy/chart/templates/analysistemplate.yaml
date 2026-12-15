@@ -1,0 +1,10 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: {{ include "api.name" . }}-health
+  labels: {{- include "api.labels" . | nindent 4 }}
+spec:
+  args:
+    - name: base-url
+  metrics:
+    {{- include "api.healthMetric" . | nindent 4 }}

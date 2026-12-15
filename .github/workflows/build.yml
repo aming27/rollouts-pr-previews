@@ -1,0 +1,50 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["src/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute image name and tag
+        id: meta
+        run: |
+          # For PRs, tag with the PR head SHA: the ApplicationSet uses {{.head_sha}}.
+          sha="${{ github.event.pull_request.head.sha || github.sha }}"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/orders" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-${sha}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: src/Orders.Api
+          push: true
+          tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Promote to test (GitOps bump)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          for f in deploy/envs/test/orders.yaml deploy/envs/test/storefront.yaml; do
+            sed -i -E "s|^  tag: .*|  tag: ${{ steps.meta.outputs.tag }}|" "$f"
+          done
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "test: deploy ${{ steps.meta.outputs.tag }} [skip ci]" && git push || echo "nothing to bump"

@@ -1,0 +1,19 @@
+{{- if .Values.preview.enabled }}
+{{- $name := include "api.name" . }}
+# Rollouts skips steps on a Rollout's first deploy, so the first preview deploy is gated here.
+# Argo CD syncs in waves: Rollout (0) -> this AnalysisRun (1) -> HTTPRoute (2).
+# If the analysis fails, the HTTPRoute is never created and no traffic reaches the preview.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisRun
+metadata:
+  name: {{ $name }}-gate-{{ .Values.image.tag | sha256sum | trunc 8 }}
+  labels: {{- include "api.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  args:
+    - name: base-url
+      value: http://{{ $name }}-stable.{{ .Release.Namespace }}.svc
+  metrics:
+    {{- include "api.healthMetric" . | nindent 4 }}
+{{- end }}

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: api
+description: One API, deployed either as the stable version (canary + Gateway API header routing) or as a PR preview.
+version: 0.1.0

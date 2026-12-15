@@ -1,0 +1,16 @@
+{{- $name := include "api.name" . }}
+{{- range $suffix := list "stable" "canary" }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-{{ $suffix }}
+  labels: {{- include "api.labels" $ | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ $name }}
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+{{- end }}

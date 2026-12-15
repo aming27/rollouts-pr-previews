@@ -1,0 +1,43 @@
+# One Argo CD Application per open PR labelled "preview", in the SAME namespace as stable orders.
+# Closing the PR or removing the label deletes the Application, and the finalizer deletes its resources.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: orders-previews
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - pullRequest:
+        github:
+          owner: aming27
+          repo: rollouts-pr-previews
+          labels: [preview]
+          tokenRef: { secretName: github-token, key: token }
+        requeueAfterSeconds: 30
+  template:
+    metadata:
+      name: 'orders-pr-{{.number}}'
+      labels: { demo/preview: 'true' }
+      finalizers: [resources-finalizer.argocd.argoproj.io]
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/aming27/rollouts-pr-previews.git
+        targetRevision: '{{.head_sha}}'
+        path: deploy/chart
+        helm:
+          releaseName: 'orders-pr-{{.number}}'
+          valueFiles: [../envs/test/orders.yaml]
+          valuesObject:
+            preview:
+              enabled: true
+              id: 'pr-{{.number}}'
+            image:
+              tag: 'sha-{{.head_sha}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: orders
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
