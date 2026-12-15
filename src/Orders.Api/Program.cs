@@ -1,4 +1,5 @@
 // Orders.Api: a tiny API used to demo header-routed PR previews with Argo Rollouts.
+// Canary flow on main: header route -> analysis -> manual promote -> 50% -> 100%.
 // The same image also runs as "storefront", which calls "orders" through the gateway.
 // That call is how the demo shows header propagation across namespaces.
 
