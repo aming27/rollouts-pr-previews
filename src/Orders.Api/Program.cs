@@ -2,7 +2,7 @@
 // The same image also runs as "storefront", which calls "orders" through the gateway.
 // That call is how the demo shows header propagation across namespaces.
 
-const string Greeting = "Hello from orders v1"; // <- change this in a PR to see your preview
+const string Greeting = "Hello from orders v2 (PR preview)"; // <- change this in a PR to see your preview
 
 var builder = WebApplication.CreateBuilder(args);
 
